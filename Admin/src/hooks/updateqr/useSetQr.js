@@ -1,0 +1,44 @@
+import { useState } from "react";
+import { useAuth } from "../../context/Authcontext";
+
+export const useSetQr = () => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(false);
+  const {accessToken}=useAuth();
+
+  const uploadQr = async (file) => {
+    setLoading(true);
+    setError(null);
+    setSuccess(false);
+
+    try {
+
+      const formData = new FormData();
+      formData.append("qr", file);
+
+      const response = await fetch("http://localhost:8030/admin/session/qr", {
+        method: "POST",
+        headers:{
+          "Authorization":`Bearer ${accessToken}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+      setSuccess(true);
+      console.log("QR uploaded:", data.qr);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { uploadQr, loading, error, success };
+};
